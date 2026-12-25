@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جرد شركة وصال للعطور للمخزن</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0f0f0f;
+      color: #f5f5f5;
+      padding-bottom: 40px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 20px 15px 15px;
+      background: linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%);
+      border-bottom: 2px solid #d4af37;
+    }
+
+    .header img {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #d4af37;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .header h1 {
+      font-size: 22px;
+      color: #d4af37;
+      margin-bottom: 10px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    .stats span {
+      background: #1f1f1f;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid #333;
+    }
+
+    .stats strong {
+      color: #d4af37;
+    }
+
+    .search-container {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: #0f0f0f;
+      padding: 12px 15px;
+      border-bottom: 1px solid #222;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      display: block;
+      padding: 12px 16px;
+      font-size: 16px;
+      border-radius: 12px;
+      border: 1px solid #d4af37;
+      background-color: #1a1a1a;
+      color: #fff;
+      outline: none;
+    }
+
+    .search-box::placeholder {
+      color: #888;
+    }
+
+    .list-container {
+      max-width: 600px;
+      margin: 15px auto 0;
+      padding: 0 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background-color: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.2s;
+    }
+
+    .item-card.zero-stock {
+      border-color: #5c1c1c;
+      opacity: 0.75;
+    }
+
+    .item-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: #fff;
+      flex: 1;
+      padding-left: 10px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.92);
+    }
+
+    .btn-plus {
+      background-color: #d4af37;
+      color: #000;
+    }
+
+    .btn-minus {
+      background-color: #2c2c2c;
+      color: #fff;
+      border: 1px solid #444;
+    }
+
+    .qty {
+      min-width: 32px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: bold;
+      color: #d4af37;
+    }
+
+    .zero-stock .qty {
+      color: #ff4d4d;
+    }
+
+    .no-results {
+      text-align: center;
+      color: #888;
+      padding: 30px 10px;
+      font-size: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <img src="FB_IMG_1798147278977.jpg" alt="وصال للعطور" onerror="this.style.display='none'">
+    <h1>جرد شركة وصال للعطور للمخزن</h1>
+    <div class="stats">
+      <span>عدد الأصناف: <strong id="totalItems">0</strong></span>
+      <span>إجمالي القطع: <strong id="totalPieces">0</strong></span>
+    </div>
+  </div>
+
+  <div class="search-container">
+    <input type="text" id="searchInput" class="search-box" placeholder="ابحث باسم العطر...">
+  </div>
+
+  <div class="list-container" id="inventoryList"></div>
+  <div class="no-results" id="noResults">لا توجد نتائج مطابقة للبحث</div>
+
+  <script>
+    const defaultInventory = [
+      { id: 1, name: "جمي شو", qty: 2 },
+      { id: 2, name: "اسكندال", qty: 4 },
+      { id: 3, name: "مضاوي", qty: 2 },
+      { id: 4, name: "الترا مارين", qty: 1 },
+      { id: 5, name: "جادور", qty: 2 },
+      { id: 6, name: "ميد نايت", qty: 2 },
+      { id: 7, name: "دركار", qty: 2 },
+      { id: 8, name: "لاكوست اسشال", qty: 1 },
+      { id: 9, name: "ويك اند", qty: 2 },
+      { id: 10, name: "جاجور جرين", qty: 1 },
+      { id: 11, name: "لاكوست اسنشال", qty: 1 },
+      { id: 12, name: "ليبر", qty: 2 },
+      { id: 13, name: "اوركيد", qty: 1 },
+      { id: 14, name: "بلاتنيوم", qty: 1 },
+      { id: 15, name: "الترا مارين", qty: 1 },
+      { id: 16, name: "كنارزما", qty: 3 },
+      { id: 17, name: "سك ٢١٢", qty: 2 },
+      { id: 18, name: "بكرات", qty: 1 },
+      { id: 19, name: "اسنشال اسبورت", qty: 1 },
+      { id: 20, name: "دنهل", qty: 1 },
+      { id: 21, name: "جاجور", qty: 1 },
+      { id: 22, name: "اليور اسبورت", qty: 1 },
+      { id: 23, name: "عود ابيض", qty: 2 },
+      { id: 24, name: "اكوا", qty: 2 },
+      { id: 25, name: "لابيدوس", qty: 1 },
+      { id: 26, name: "باد بوي", qty: 4 },
+      { id: 27, name: "سي كا", qty: 1 },
+      { id: 28, name: "مسك انجليزي", qty: 1 },
+      { id: 29, name: "برتني اسبرز", qty: 1 },
+      { id: 30, name: "المبيا", qty: 4 },
+      { id: 31, name: "مون اسباركل", qty: 2 },
+      { id: 32, name: "لفلي", qty: 2 },
+      { id: 33, name: "ون مان شو جنرال", qty: 2 },
+      { id: 34, name: "شالز", qty: 4 },
+      { id: 35, name: "ورد", qty: 1 },
+      { id: 36, name: "هوجو", qty: 1 },
+      { id: 37, name: "رومبا", qty: 2 },
+      { id: 38, name: "بربري", qty: 2 },
+      { id: 39, name: "دزير بلو", qty: 2 },
+      { id: 40, name: "بلو شنل", qty: 4 },
+      { id: 41, name: "شامبيون", qty: 3 },
+      { id: 42, name: "بيور سويت", qty: 1 },
+      { id: 43, name: "فياج", qty: 1 },
+      { id: 44, name: "ليكزاز", qty: 3 },
+      { id: 45, name: "تو ون تو", qty: 2 },
+      { id: 46, name: "امريكانا", qty: 2 },
+      { id: 47, name: "وصال", qty: 2 },
+      { id: 48, name: "عود عماني", qty: 1 },
+      { id: 49, name: "لندن", qty: 1 },
+      { id: 50, name: "وايت", qty: 1 },
+      { id: 51, name: "كرزي", qty: 1 },
+      { id: 52, name: "بوكيه", qty: 2 },
+      { id: 53, name: "الترا مال", qty: 4 },
+      { id: 54, name: "سي", qty: 2 },
+      { id: 55, name: "لاف ذا هفلي", qty: 6 },
+      { id: 56, name: "ون مليون", qty: 4 },
+      { id: 57, name: "اسكلبشر", qty: 4 },
+      { id: 58, name: "كروم ليجند", qty: 3 },
+      { id: 59, name: "رومبا", qty: 3 },
+      { id: 60, name: "انفكتوس", qty: 7 },
+      { id: 61, name: "دنهل دزير", qty: 4 },
+      { id: 62, name: "سلفر سنت", qty: 5 },
+      { id: 63, name: "بنك شوجر", qty: 6 },
+      { id: 64, name: "اسكيب", qty: 4 },
+      { id: 65, name: "سوفاج", qty: 6 },
+      { id: 66, name: "شروتي", qty: 5 },
+      { id: 67, name: "لابيدوس", qty: 8 },
+      { id: 68, name: "بي ام", qty: 6 },
+      { id: 69, name: "انجل", qty: 3 },
+      { id: 70, name: "بكرات", qty: 1 },
+      { id: 71, name: "بوجار", qty: 3 },
+      { id: 72, name: "كنزة", qty: 1 },
+      { id: 73, name: "جوب نايت", qty: 1 },
+      { id: 74, name: "مسك ابيض", qty: 2 },
+      { id: 75, name: "كريزي", qty: 1 },
+      { id: 76, name: "وتر بلو", qty: 1 },
+      { id: 77, name: "بخور", qty: 2 },
+      { id: 78, name: "حود جيرل", qty: 3 },
+      { id: 79, name: "اسنشوال", qty: 1 },
+      { id: 80, name: "روز فانيليا", qty: 1 },
+      { id: 81, name: "استرنج", qty: 3 },
+      { id: 82, name: "انا الأبيض", qty: 3 },
+      { id: 83, name: "مسك رومان", qty: 1 },
+      { id: 84, name: "خمره", qty: 2 },
+      { id: 85, name: "لافي بيل", qty: 2 },
+      { id: 86, name: "فري سكس", qty: 1 },
+      { id: 87, name: "اترنتي", qty: 1 },
+      { id: 88, name: "تومي", qty: 2 }
+    ];
+
+    const STORAGE_KEY = "wesal_inventory_v1";
+    let inventory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultInventory;
+
+    const listEl = document.getElementById("inventoryList");
+    const searchInput = document.getElementById("searchInput");
+    const noResultsEl = document.getElementById("noResults");
+    const totalItemsEl = document.getElementById("totalItems");
+    const totalPiecesEl = document.getElementById("totalPieces");
+
+    function saveInventory() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+      updateStats();
+    }
+
+    function updateStats() {
+      totalItemsEl.textContent = inventory.length;
+      const pieces = inventory.reduce((sum, item) => sum + item.qty, 0);
+      totalPiecesEl.textContent = pieces;
+    }
+
+    function changeQty(id, delta) {
+      const item = inventory.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, item.qty + delta);
+      saveInventory();
+      renderList(searchInput.value);
+    }
+
+    function renderList(filterText = "") {
+      const query = filterText.trim().toLowerCase();
+      listEl.innerHTML = "";
+
+      const filtered = inventory.filter(item =>
+        item.name.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        noResultsEl.style.display = "block";
+        return;
+      } else {
+        noResultsEl.style.display = "none";
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "item-card" + (item.qty === 0 ? " zero-stock" : "");
+
+        card.innerHTML = `
+          <div class="item-name">${item.name}</div>
+          <div class="controls">
+            <button class="btn btn-plus" onclick="changeQty(${item.id}, 1)">+</button>
+            <span class="qty">${item.qty}</span>
+            <button class="btn btn-minus" onclick="changeQty(${item.id}, -1)">-</button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      renderList(e.target.value);
+    });
+
+    updateStats();
+    renderList();
+  </script>
+</body>
+</html>
